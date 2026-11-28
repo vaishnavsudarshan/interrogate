@@ -239,7 +239,9 @@ function track(type, data = {}) {
   if (!FB || Math.random() >= rate) return;
   const inc = firebase.firestore.FieldValue.increment, doc = { sample: rate };
   for (const k in u) doc[k] = inc(u[k]);
-  FB.db.collection("stats").doc(day).set(doc, { merge: true }).catch(() => {});
+  FB.db.collection("stats").doc(day).set(doc, { merge: true })
+    .then(() => store.set("tp2:lastSave", { t: Date.now(), type, ok: true }))
+    .catch(e => store.set("tp2:lastSave", { t: Date.now(), type, ok: false, err: String(e.code || e.message || e) }));
 }
 
 /* ---------- accounts (Firebase) ---------- */
@@ -633,7 +635,7 @@ function aiStatusHTML() {
     : `<p><b>🟢 Claude is answering new questions.</b></p>`;
   return `${head}<p class="muted">Today (UTC): ${n("claude_ok")} answered by Claude · ${n("cache_exact")} from the cache · ${n("cache_reworded")} matched a reworded question · ${n("free_answered")} by the free AI${aiStatus.cacheConfigured ? "" : " · the shared cache isn't connected (add the DB binding)"}.</p>`;
 }
-let remoteStats = null, remoteStatsError = "";
+let remoteStats = null, remoteStatsError = "", statsDiag = {};
 async function loadRemoteStats() {
   remoteStats = {}; remoteStatsError = "";
   const add = (day, delta) => { const r = remoteStats[day] = remoteStats[day] || {}; for (const k in delta) r[k] = (r[k] || 0) + delta[k]; };
@@ -641,6 +643,7 @@ async function loadRemoteStats() {
   try {
     // No server-side sorting: that would need a Firestore index. The page sorts the days itself.
     const snap = await FB.db.collection("stats").limit(500).get();
+    statsDiag.daily = snap.size; statsDiag.dailyIds = snap.docs.map(d => d.id).sort().join(", ");
     snap.forEach(d => {
       if (d.id < LAUNCH_DATE) return;
       const raw = d.data(), scale = raw.sample && raw.sample < 1 ? 1 / raw.sample : 1, row = {};
@@ -651,6 +654,7 @@ async function loadRemoteStats() {
   // Games from launch day saved in the first format, one record per event.
   try {
     const snap = await FB.db.collection("events").limit(5000).get();
+    statsDiag.events = snap.size;
     const seen = {};
     snap.forEach(d => {
       const e = d.data(); if (!e || !e.t || !e.type) return;
@@ -661,7 +665,7 @@ async function loadRemoteStats() {
       if (e.type === "share") delta.shares = 1;
       add(day, delta);
     });
-  } catch (e) { /* older records are optional; the rules may not allow reading them yet */ }
+  } catch (e) { statsDiag.eventsErr = String(e.code || e.message); }
   if (view === "stats") render();
 }
 function metricsHTML() {
@@ -685,6 +689,7 @@ function metricsHTML() {
     <div class="row" style="justify-content:space-between"><h1>Owner stats</h1><a class="btn" href="#">Back to the game</a></div>
     <p class="muted">${source}${sampled ? " Some days were sampled, so their numbers are estimates." : ""}</p>
     ${everyone && remoteStatsError ? `<p class="err">${esc(remoteStatsError)} Check that the latest database rules are published in Firebase.</p>` : ""}
+    ${everyone ? (() => { const ls = store.get("tp2:lastSave"); return `<p class="muted" style="font-size:12.5px">Diagnostics: found ${statsDiag.daily ?? "?"} daily records${statsDiag.dailyIds ? ` (${esc(statsDiag.dailyIds)})` : ""} and ${statsDiag.events ?? 0} launch-day records${statsDiag.eventsErr ? ` (couldn't read them: ${esc(statsDiag.eventsErr)})` : ""}. This browser's last save: ${ls ? `${ls.ok ? "worked" : "FAILED: " + esc(ls.err)} (${esc(ls.type)}, ${new Date(ls.t).toLocaleString()})` : "none yet"}.</p>`; })() : ""}
     ${!everyone && FB && user ? `<p class="err">You're logged in, but not with the owner account, so these are only this browser's games. Log out and log in with the account you made first.</p>` : ""}
     <div style="background:var(--chip);border-radius:10px;padding:10px 12px"><h3 style="margin-bottom:4px">AI question reader</h3>${aiStatusHTML()}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
