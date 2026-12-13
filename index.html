@@ -141,6 +141,7 @@ details summary { cursor: pointer; }
       <div class="seg" role="group" aria-label="Game mode">
         <button id="m-countries" data-mode="countries">Countries</button>
         <button id="m-states" data-mode="states">US states</button>
+        <button id="m-india" data-mode="india">Indian states</button>
         <button id="helpBtn">How to play</button>
       </div>
       <button class="icon" id="acctBtn">Log in</button>
@@ -166,7 +167,7 @@ const TURN_SECONDS = 60;   // time to type your question before your turn is pas
 // Full https address so chat apps (iMessage, WhatsApp, Discord…) turn it into a tappable link.
 const SITE_URL = "https://interrogate.pages.dev";
 const HOW_TO_PLAY = "In this daily game, you and an AI will each pick a country (or state or language, depending on which mode you play). You will take turns asking each other yes/no questions, and your goal is to try to guess the AI's country before it guesses yours. The twist? You can both lie at most once!";
-const MODES = { countries: buildCountries(), states: buildStates() };
+const MODES = { countries: buildCountries(), states: buildStates(), india: buildIndia() };
 for (const m of Object.values(MODES)) {
   m.byId = Object.fromEntries(m.ents.map(e => [e.id, e]));
   m.qByK = Object.fromEntries(m.questions.map(q => [q.k, q]));
@@ -534,8 +535,9 @@ function shareText() {
   const m = M();
   const line = w => S.log.filter(e => e.who === w).map(e => e.kind === "pass" ? "⬜" : e.kind === "g" && e.ok ? "🎯" : (w === "you" ? "🟦" : "🟧")).join("");
   const head = `Interrogate ${m.symbol} ${S.practice ? "practice" : "#" + S.day}`;
-  const thing = modeKey === "states" ? "state" : "country";
-  const res = S.win === "you" ? `I guessed the AI's ${thing} in ${S.yt} turns ⚔️` : `The AI guessed my ${thing} in ${S.at} turns`;
+  const thing = modeKey === "countries" ? "country" : "state";
+  const turns = n => `${n} turn${n === 1 ? "" : "s"}`;
+  const res = S.win === "you" ? `I guessed the AI's ${thing} in ${turns(S.yt)} ⚔️` : `The AI guessed my ${thing} in ${turns(S.at)}`;
 
   return `${head}\n${res}\nMe ${line("you")}\nAI ${line("ai")}\n${S.myLie ? "🤥 I lied once" : "😇 I stayed honest"}\n${SITE_URL}`;
 }
@@ -547,7 +549,7 @@ function factTable(e) {
 
 function overHTML() {
   const m = M(), ai = m.byId[S.ai];
-  const h = S.win === "you" ? `You beat the AI in ${S.yt} turns` : S.win === "ai" ? `The AI found your ${m.noun} in ${S.at} turns` : `A draw after ${MAX_TURNS} turns each`;
+  const h = S.win === "you" ? `You beat the AI in ${S.yt} turn${S.yt === 1 ? "" : "s"}` : S.win === "ai" ? `The AI found your ${m.noun} in ${S.at} turn${S.at === 1 ? "" : "s"}` : `A draw after ${MAX_TURNS} turns each`;
   const aiL = S.aiLie ? `The AI lied on your question ${S.aiLie}.` : S.aiLieAt && S.yt < S.aiLieAt ? `The AI was saving its lie for your question ${S.aiLieAt}, but the duel ended first.` : "The AI never lied today.";
   const st = computeStats(modeKey);
   const showPrompt = !S.practice && !user && store.get("tp2:promptDismissed") !== S.day;
@@ -784,6 +786,14 @@ const PATTERNS = {
     ["olympics", /\bolympics?\b(?!.*winter)/], ["worldcup", /\bworld cup\b/],
     ["nvow", /\bvowel\b/], ["nstan", /\bstan\b/],
   ],
+  india: [
+    ["ut", /\bunion territor(y|ies)\b/], ["st", /\b(a state|an actual state|a real state)\b/],
+    ["sisters", /\bseven sisters\b/], ["z_ne", /\b(north ?east|northeastern) india\b/], ["z_s", /\bsouth india\b/], ["z_n", /\bnorth india\b/],
+    ["z_e", /\beast india\b/], ["z_w", /\bwest india\b/], ["z_c", /\bcentral india\b/],
+    ["b_pak", /\bpakistan\b/], ["b_chn", /\b(china|tibet)\b/], ["b_npl", /\bnepal\b/], ["b_btn", /\bbhutan\b/], ["b_bgd", /\bbangladesh\b/], ["b_mmr", /\b(myanmar|burma)\b/],
+    ["island", /\bisland/], ["coast", /\b(coast|coastline|coastal|sea|ocean)\b/], ["ganga", /\b(ganga|ganges)\b/], ["himalaya", /\bhimalaya/],
+    ["hindi", /\bhindi\b/], ["npradesh", /\bpradesh\b/],
+  ],
   states: [
     ["missr", /\bmississippi river\b/], ["newEng", /\bnew england\b/], ["s_ne", /\b(the )?north ?east\b/], ["s_mw", /\bmid ?west\b/],
     ["s_so", /\b(in the south|southern state|the south)\b/], ["s_we", /\b(in the west|western state|the west)\b/], ["carib", /\bcaribbean\b/],
@@ -803,6 +813,7 @@ const GUESS = /^(is it|is the (secret )?(country|state|place|answer)|is your (co
 const EARLY = {
   countries: [["gtuk", /\b(bigger|larger) than (the )?(uk|united kingdom|britain|great britain)\b/], ["gtuk", /\bsmaller than (the )?(uk|united kingdom|britain|great britain)\b/, true]],
   states: [["missr", /\bmississippi river\b/]],
+  india: [],
 };
 const LANGS = [["l_en", "english"], ["l_es", "spanish"], ["l_fr", "french"], ["l_ar", "arabic"], ["l_pt", "portuguese"], ["l_ru", "russian"], ["l_de", "german"]];
 const LANG_CUE = /\b(speak|speaks|speaking|spoken|language|languages|official|tongue)\b/;

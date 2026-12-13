@@ -492,3 +492,197 @@ function buildStates() {
     ],
   };
 }
+
+/* ---------------- INDIAN STATES AND UNION TERRITORIES ---------------- */
+
+// code, name, aliases, kind (S=state, U=union territory), zone, year it became a state (0 for UTs), neighbours
+// Zones follow India's Zonal Councils. Borders follow the areas India administers.
+const I_RAW = [
+  ["AP", "Andhra Pradesh", "", "S", "s", 1956, "OD CG TS KA TN PY"],
+  ["AR", "Arunachal Pradesh", "", "S", "ne", 1987, "AS NL"],
+  ["AS", "Assam", "", "S", "ne", 1950, "AR NL MN MZ TR ML WB"],
+  ["BR", "Bihar", "", "S", "e", 1950, "UP JH WB"],
+  ["CG", "Chhattisgarh", "", "S", "c", 2000, "UP JH OD AP TS MH MP"],
+  ["GA", "Goa", "", "S", "w", 1987, "MH KA"],
+  ["GJ", "Gujarat", "", "S", "w", 1960, "RJ MP MH DD"],
+  ["HR", "Haryana", "", "S", "n", 1966, "PB HP RJ UP DL CH"],
+  ["HP", "Himachal Pradesh", "", "S", "n", 1971, "JK LA PB HR UK"],
+  ["JH", "Jharkhand", "", "S", "e", 2000, "BR UP CG OD WB"],
+  ["KA", "Karnataka", "Mysore State", "S", "s", 1956, "GA MH TS AP TN KL"],
+  ["KL", "Kerala", "", "S", "s", 1956, "KA TN PY"],
+  ["MP", "Madhya Pradesh", "", "S", "c", 1956, "RJ UP CG MH GJ"],
+  ["MH", "Maharashtra", "", "S", "w", 1960, "GJ MP CG TS KA GA DD"],
+  ["MN", "Manipur", "", "S", "ne", 1972, "NL AS MZ"],
+  ["ML", "Meghalaya", "", "S", "ne", 1972, "AS"],
+  ["MZ", "Mizoram", "", "S", "ne", 1987, "AS MN TR"],
+  ["NL", "Nagaland", "", "S", "ne", 1963, "AS AR MN"],
+  ["OD", "Odisha", "Orissa", "S", "e", 1950, "WB JH CG AP"],
+  ["PB", "Punjab", "", "S", "n", 1966, "JK HP HR RJ CH"],
+  ["RJ", "Rajasthan", "", "S", "n", 1950, "PB HR UP MP GJ"],
+  ["SK", "Sikkim", "", "S", "ne", 1975, "WB"],
+  ["TN", "Tamil Nadu", "Madras State", "S", "s", 1950, "KL KA AP PY"],
+  ["TS", "Telangana", "TG", "S", "s", 2014, "MH CG AP KA"],
+  ["TR", "Tripura", "", "S", "ne", 1972, "AS MZ"],
+  ["UP", "Uttar Pradesh", "", "S", "c", 1950, "UK HR DL RJ MP CG JH BR"],
+  ["UK", "Uttarakhand", "Uttaranchal", "S", "c", 2000, "HP UP"],
+  ["WB", "West Bengal", "Bengal", "S", "e", 1950, "SK AS BR JH OD"],
+  ["AN", "Andaman and Nicobar Islands", "Andaman|Andamans|Nicobar", "U", "", 0, ""],
+  ["CH", "Chandigarh", "", "U", "n", 0, "PB HR"],
+  ["DD", "Dadra and Nagar Haveli and Daman and Diu", "Daman and Diu|Dadra and Nagar Haveli|Daman|Diu|DNHDD", "U", "w", 0, "GJ MH"],
+  ["DL", "Delhi", "New Delhi|NCT|National Capital Territory", "U", "n", 0, "HR UP"],
+  ["JK", "Jammu and Kashmir", "J&K|Kashmir|Jammu", "U", "n", 0, "LA HP PB"],
+  ["LA", "Ladakh", "", "U", "n", 0, "JK HP"],
+  ["LD", "Lakshadweep", "", "U", "", 0, ""],
+  ["PY", "Puducherry", "Pondicherry|Pondy", "U", "s", 0, "AP TN KL"],
+];
+
+// capital | official languages | other facts for the AI reader's fact card
+const I_CARDS = {
+  AP: ["Amaravati (Hyderabad was the shared capital until 2024)", "Telugu", "Largest city: Visakhapatnam. Formed in its current shape in 2014, when Telangana split off."],
+  AR: ["Itanagar", "English", "The easternmost state. China claims most of it as 'South Tibet'; India administers it."],
+  AS: ["Dispur (in Guwahati)", "Assamese, Bodo, Bengali (in the Barak Valley)", "Largest city: Guwahati. Famous for tea and the one-horned rhino (Kaziranga). The Brahmaputra flows through it."],
+  BR: ["Patna", "Hindi, Urdu", "Largest city: Patna. Bodh Gaya, where the Buddha is said to have reached enlightenment, is here. The Ganges flows through it."],
+  CG: ["Raipur (Nava Raipur is being built as the new capital)", "Hindi, Chhattisgarhi", "Created in 2000 from Madhya Pradesh. Largest city: Raipur."],
+  GA: ["Panaji", "Konkani, Marathi", "The smallest state by area. A Portuguese colony until 1961. Famous for beaches."],
+  GJ: ["Gandhinagar", "Gujarati, Hindi", "Largest city: Ahmedabad. Has India's longest coastline. Birthplace of Mahatma Gandhi (Porbandar). Home to the Gir lions."],
+  HR: ["Chandigarh (shared with Punjab)", "Hindi, Punjabi", "Largest city: Faridabad. Gurugram is here. Surrounds Delhi on three sides."],
+  HP: ["Shimla (winter capital: Dharamshala)", "Hindi, Sanskrit", "Largest city: Shimla. A Himalayan state with hill stations such as Manali."],
+  JH: ["Ranchi", "Hindi", "Created in 2000 from Bihar. Rich in coal and minerals. Jamshedpur, home of Tata Steel, is here."],
+  KA: ["Bengaluru", "Kannada", "Largest city: Bengaluru, India's tech hub. Called Mysore State until 1973. Hampi's ruins are here."],
+  KL: ["Thiruvananthapuram", "Malayalam", "Known for backwaters, high literacy and coconut palms. Kochi is a major port."],
+  MP: ["Bhopal", "Hindi", "Largest city: Indore. The 'heart of India', with many tiger reserves and the Khajuraho temples."],
+  MH: ["Mumbai (winter capital: Nagpur)", "Marathi", "Largest city: Mumbai, India's financial capital and home of Bollywood. Second most populous state."],
+  MN: ["Imphal", "Meitei (Manipuri), English", "Largest city: Imphal. Loktak Lake, with floating islands, is here. Borders Myanmar."],
+  ML: ["Shillong", "English (Khasi and Garo also recognised)", "Largest city: Shillong. Mawsynram and Cherrapunji, among the wettest places on Earth, are here."],
+  MZ: ["Aizawl", "Mizo, English", "Largest city: Aizawl. Mostly Christian, with one of India's highest literacy rates."],
+  NL: ["Kohima", "English", "Largest city: Dimapur. Known for its many Naga tribes and the Hornbill Festival."],
+  OD: ["Bhubaneswar", "Odia", "Largest city: Bhubaneswar. Konark Sun Temple and Puri's Jagannath Temple are here. Renamed from Orissa in 2011."],
+  PB: ["Chandigarh (shared with Haryana)", "Punjabi", "Largest city: Ludhiana. Amritsar's Golden Temple is here. Majority Sikh state."],
+  RJ: ["Jaipur", "Hindi", "Largest state by area. Largest city: Jaipur. Most of the Thar Desert is here."],
+  SK: ["Gangtok", "Nepali, Sikkimese (Bhutia), Lepcha, English and others", "Least populous state. Kangchenjunga, India's highest peak, is on its border with Nepal. Joined India in 1975."],
+  TN: ["Chennai", "Tamil", "Largest city: Chennai. Called Madras State until 1969. Known for Dravidian temples such as Madurai's Meenakshi Temple."],
+  TS: ["Hyderabad", "Telugu, Urdu", "Newest state, created in 2014 from Andhra Pradesh. Largest city: Hyderabad."],
+  TR: ["Agartala", "Bengali, Kokborok", "Largest city: Agartala. Surrounded on three sides by Bangladesh."],
+  UP: ["Lucknow", "Hindi, Urdu", "Most populous state. The Taj Mahal (Agra) and Varanasi are here. The Ganges flows through it."],
+  UK: ["Dehradun (summer capital: Gairsain)", "Hindi, Sanskrit", "Created in 2000 from Uttar Pradesh. The Ganges begins here (Gangotri). Largest city: Dehradun."],
+  WB: ["Kolkata", "Bengali, Nepali and others", "Largest city: Kolkata. Includes Darjeeling in the Himalayas and the Sundarbans mangroves."],
+  AN: ["Sri Vijaya Puram (formerly Port Blair)", "Hindi, English", "Island chain in the Bay of Bengal, closer to Myanmar and Indonesia than to mainland India."],
+  CH: ["Chandigarh", "English, Hindi, Punjabi", "A planned city designed by Le Corbusier. Capital of both Punjab and Haryana."],
+  DD: ["Daman", "Gujarati, Hindi, Marathi, English", "Created in 2020 by merging two union territories. Former Portuguese colonies until 1954 (Dadra and Nagar Haveli) and 1961 (Daman and Diu)."],
+  DL: ["New Delhi", "Hindi, English, Urdu, Punjabi", "Home to the national capital, New Delhi. Red Fort, Qutub Minar and India Gate are here."],
+  JK: ["Srinagar (summer), Jammu (winter)", "Kashmiri, Dogri, Urdu, Hindi, English", "Became a union territory in 2019. The Kashmir Valley and Dal Lake are here."],
+  LA: ["Leh", "English, Hindi, Urdu, Bhoti, Purgi", "Became a union territory in 2019. High-altitude cold desert; Pangong Lake is here."],
+  LD: ["Kavaratti", "Malayalam, English", "Coral islands in the Arabian Sea. The smallest union territory by area and population."],
+  PY: ["Puducherry", "Tamil, Telugu, Malayalam, French, English", "A former French colony, made of four separate districts (Puducherry, Karaikal, Mahé, Yanam) inside three states."],
+};
+
+const I_LISTS = {
+  coast: L("AP GA GJ KA KL MH OD TN WB DD PY AN LD"),
+  island: L("AN LD"),
+  ganga: L("UK UP BR JH WB"),
+  himalaya: L("JK LA HP UK SK AR WB"),
+  sisters: L("AR AS MN ML MZ NL TR"),
+  b_pak: L("GJ RJ PB JK LA"),
+  b_chn: L("LA HP UK SK AR"),
+  b_npl: L("UK UP BR WB SK"),
+  b_btn: L("SK WB AS AR"),
+  b_bgd: L("WB AS ML TR MZ"),
+  b_mmr: L("AR NL MN MZ"),
+  hindi: L("BR CG HR HP JH MP RJ UP UK DL"),
+  dravid: L("AP KA KL TN TS PY LD"),
+  p100: L("UP MH BR"),
+  p50: L("UP MH BR WB MP TN RJ KA GJ"),
+  p1: L("SK AN LD DD LA"),
+  big: L("RJ MP MH UP GJ KA AP OD"),
+  new2000: L("CG JH UK TS"),
+  french: L("PY"),
+  portuguese: L("GA DD"),
+};
+
+const I_NOTES = {
+  LA: { b_pak: "Ladakh's border with Pakistan is the Line of Control (with Pakistan-administered Gilgit-Baltistan), not a settled border: counted as yes.", b_chn: "The border with China is the Line of Actual Control, not a settled border: counted as yes." },
+  JK: { b_pak: "Much of it is the Line of Control rather than a settled border: counted as yes." },
+  AR: { b_chn: "The McMahon Line, which China doesn't accept: counted as yes." },
+  WB: { himalaya: "Only the Darjeeling hills in the far north: counted as yes." },
+  AP: { p50: "About 49 million at the 2011 census, just under the line: counted as no." },
+  GJ: { hindi: "Gujarati is the main language, though Hindi is also used officially: counted as no." },
+};
+
+const I_QUESTIONS = [
+  ["st", "Is it a state?", "Status"],
+  ["ut", "Is it a union territory?", "Status"],
+  ["z_n", "Is it in North India?", "Where", "India's Zonal Councils: J&K, Ladakh, Himachal, Punjab, Haryana, Rajasthan, Delhi, Chandigarh."],
+  ["z_c", "Is it in Central India?", "Where", "India's Zonal Councils: Uttar Pradesh, Uttarakhand, Madhya Pradesh, Chhattisgarh."],
+  ["z_e", "Is it in East India?", "Where", "India's Zonal Councils: Bihar, Jharkhand, Odisha, West Bengal."],
+  ["z_w", "Is it in West India?", "Where", "India's Zonal Councils: Gujarat, Maharashtra, Goa, Dadra and Nagar Haveli and Daman and Diu."],
+  ["z_s", "Is it in South India?", "Where", "India's Zonal Councils: Andhra Pradesh, Telangana, Karnataka, Kerala, Tamil Nadu, Puducherry."],
+  ["z_ne", "Is it in Northeast India?", "Where", "The Seven Sisters plus Sikkim."],
+  ["sisters", "Is it one of the Seven Sisters?", "Where"],
+  ["coast", "Does it have a coastline?", "Land"],
+  ["island", "Is it made of islands?", "Land"],
+  ["ganga", "Does the Ganges flow through it?", "Land"],
+  ["himalaya", "Is part of it in the Himalayas?", "Land"],
+  ["big", "Is it over 150,000 km²?", "Land"],
+  ["b_pak", "Does it border Pakistan?", "Neighbours"],
+  ["b_chn", "Does it border China?", "Neighbours"],
+  ["b_npl", "Does it border Nepal?", "Neighbours"],
+  ["b_btn", "Does it border Bhutan?", "Neighbours"],
+  ["b_bgd", "Does it border Bangladesh?", "Neighbours"],
+  ["b_mmr", "Does it border Myanmar?", "Neighbours"],
+  ["abroad", "Does it border another country?", "Neighbours"],
+  ["nb5", "Does it border 5 or more states or territories?", "Neighbours"],
+  ["hindi", "Is Hindi its main official language?", "People"],
+  ["dravid", "Is its main language Dravidian (Tamil, Telugu, Kannada, Malayalam)?", "People"],
+  ["p100", "Did it have over 100 million people (2011 census)?", "People"],
+  ["p50", "Did it have over 50 million people (2011 census)?", "People"],
+  ["p1", "Did it have under 1 million people (2011 census)?", "People"],
+  ["new2000", "Is it a state created in 2000 or later?", "History"],
+  ["portuguese", "Was it a Portuguese colony?", "History"],
+  ["french", "Was it a French colony?", "History"],
+  ["n2", "Is its name more than one word?", "Name"],
+  ["npradesh", "Does its name end in 'Pradesh'?", "Name"],
+];
+
+function buildIndia() {
+  const zones = { n: "z_n", c: "z_c", e: "z_e", w: "z_w", s: "z_s", ne: "z_ne" };
+  const ents = I_RAW.map(([id, name, al, kind, zone, year, nbs]) => {
+    const f = new Set();
+    f.add(kind === "S" ? "st" : "ut");
+    if (zone) f.add(zones[zone]);
+    for (const k in I_LISTS) if (I_LISTS[k].has(id)) f.add(k);
+    if (["b_pak", "b_chn", "b_npl", "b_btn", "b_bgd", "b_mmr"].some(k => f.has(k))) f.add("abroad");
+    const nb = nbs ? nbs.split(" ") : [];
+    if (nb.length >= 5) f.add("nb5");
+    if (name.includes(" ")) f.add("n2");
+    if (/ Pradesh$/.test(name)) f.add("npradesh");
+    return { id, name, aliases: al ? al.split("|") : [], f, nb, notes: Object.assign({}, I_NOTES[id] || {}, kind === "U" ? { new2000: "A union territory, not a state: no." } : {}), year };
+  });
+  const byId = Object.fromEntries(ents.map(e => [e.id, e]));
+  const zname = { z_n: "North India", z_c: "Central India", z_e: "East India", z_w: "West India", z_s: "South India", z_ne: "Northeast India" };
+  const abroad = { b_pak: "Pakistan", b_chn: "China", b_npl: "Nepal", b_btn: "Bhutan", b_bgd: "Bangladesh", b_mmr: "Myanmar" };
+  for (const e of ents) {
+    const [cap, langs, more] = I_CARDS[e.id] || [];
+    const z = Object.keys(zname).find(k => e.f.has(k));
+    const ab = Object.keys(abroad).filter(k => e.f.has(k)).map(k => abroad[k]);
+    e.card = [
+      `${e.name}: ${e.f.has("st") ? "an Indian state" : "an Indian union territory"}${e.year ? `, a state since ${e.year}` : ""}.`,
+      cap ? `Capital: ${cap}.` : "", langs ? `Official languages: ${langs}.` : "",
+      z ? `Zone: ${zname[z]}.` : "Not in any of the mainland zones (an island territory).",
+      e.nb.length ? `Borders these states/territories: ${e.nb.map(id => byId[id].name).join(", ")}.` : "Borders no other state or territory.",
+      ab.length ? `Borders these countries: ${ab.join(", ")}.` : "Doesn't border another country by land.",
+      e.f.has("coast") ? "Has a coastline." : "Has no coastline.",
+      more || "",
+    ].filter(Boolean).join(" ");
+  }
+  return {
+    key: "india", label: "Indian states", noun: "state or territory", symbol: "🇮🇳",
+    ents, questions: I_QUESTIONS.map(([k, t, g, hint]) => ({ k, t, g, hint })),
+    borderText: n => `Does it border ${n}?`,
+    rules: [
+      "The list is India's 28 states and 8 union territories.",
+      "Zones follow India's Zonal Councils. The island territories aren't in any zone.",
+      "Borders follow the areas India administers. Disputed borders (the Line of Control and the Line of Actual Control) count as borders.",
+      "Population cutoffs use the 2011 census, the most recent one.",
+    ],
+  };
+}
